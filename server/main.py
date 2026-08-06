@@ -1,39 +1,41 @@
-from database import SessionLocal, engine
-from fastapi import FastAPI
-from models import Base, Person
+from database import engine, get_db
+from fastapi import Depends, FastAPI
+from models import Base, Task
 from pydantic import BaseModel
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 app = FastAPI()
 Base.metadata.create_all(bind=engine)
 
 
-class PersonCreate(BaseModel):
-    id: int
+class TaskCreate(BaseModel):
     name: str
 
 
-@app.get("/")
-def read_root():
-    return "Hello dev, you're doing great. Keep learning"
+@app.get("/tasks")
+def get_tasks(db: Session = Depends(get_db)):  # noqa: B008
+    tasks = db.scalars(select(Task)).all()
+    return tasks
 
 
-@app.get("/persons")
-def get_persons():
-    db = SessionLocal()
-    persons = db.scalars(select(Person)).all()
-    db.close()
-    return persons
-
-
-@app.post("/persons")
-def add_person(person: PersonCreate):
-    db = SessionLocal()
-    db_person = Person(
-        id=person.id,
-        name=person.name,
+@app.post("/tasks")
+def add_task(task: TaskCreate, db: Session = Depends(get_db)):  # noqa: B008
+    db_task = Task(
+        name=task.name,
     )
-    db.add(db_person)
+    db.add(db_task)
     db.commit()
-    db.close()
-    return db_person
+    db.refresh(db_task)
+    return db_task
+
+
+@app.patch("/task/{task_id}")
+def change_status(task_id: int, db: Session = Depends(get_db)):  # noqa: B008
+    task = db.get(Task, task_id)
+    if task is None:
+        return {"message": "Task not found"}
+    task.is_done = not task.is_done
+    db.commit()
+    db.refresh(task)
+    return task.is_done
