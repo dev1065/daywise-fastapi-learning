@@ -30,7 +30,7 @@ def add_task(task: TaskCreate, db: Session = Depends(get_db)):  # noqa: B008
     return db_task
 
 
-@app.patch("/task/{task_id}")
+@app.patch("/tasks/{task_id}")
 def change_status(task_id: int, db: Session = Depends(get_db)):  # noqa: B008
     task = db.get(Task, task_id)
     if task is None:
@@ -39,3 +39,13 @@ def change_status(task_id: int, db: Session = Depends(get_db)):  # noqa: B008
     db.commit()
     db.refresh(task)
     return task.is_done
+
+
+@app.delete("/tasks/{task_id}")
+def delete_task(task_id: int, db: Session = Depends(get_db)):  # noqa: B008
+    task = db.get(Task, task_id)
+    if task is None:
+        return {"message": "Task was not found"}
+    db.delete(task)
+    db.commit()
+    return task
