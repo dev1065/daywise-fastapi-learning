@@ -1,4 +1,4 @@
-function TaskColumn({ tasks }) {
+function TaskColumn({ tasks, changeStatus }) {
   return (
     <div>
       {tasks.map((task) => (
@@ -8,7 +8,7 @@ function TaskColumn({ tasks }) {
           <input
             type="checkbox"
             checked={task.is_done}
-            onClick={!task.is_done}
+            onChange={() => changeStatus(task.id)}
           />
         </div>
       ))}
