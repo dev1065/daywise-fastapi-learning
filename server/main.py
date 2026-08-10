@@ -25,7 +25,7 @@ class TaskCreate(BaseModel):
 
 @app.get("/tasks")
 def get_tasks(db: Session = Depends(get_db)):  # noqa: B008
-    tasks = db.scalars(select(Task)).all()
+    tasks = db.scalars(select(Task).order_by(Task.id)).all()
     return tasks
 
 
