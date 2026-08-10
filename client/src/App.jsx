@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
+import TaskColumn from "./components/TaskColumn/TaskColumn";
 function App() {
   const [tasks, setTasks] = useState([]);
   useEffect(() => {
@@ -12,9 +13,8 @@ function App() {
     <>
       <h1>DayWise</h1>
       <p>Total Tasks: {tasks.length}</p>
-      {tasks.map((task) => (
-        <p>{task.name}</p>
-      ))}
+
+      <TaskColumn tasks={tasks} />
     </>
   );
 }
