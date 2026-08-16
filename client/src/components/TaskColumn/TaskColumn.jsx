@@ -3,7 +3,7 @@ function TaskColumn({ tasks, changeStatus }) {
     <div>
       {tasks.map((task, index) => (
         <div key={task.id}>
-          <span>{index + 1}</span>
+          <span>{index + 1}. </span>
           <span>{task.name}</span>
           <input
             type="checkbox"
